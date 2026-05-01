@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #02040a;
+            --bg-navy: #050a15;
+            --accent: #4cc9f0; /* สี Cyan ตามรูป */
+            --glass: rgba(10, 15, 25, 0.7);
+            --font-main: 'Space Grotesk', sans-serif;
+            --font-accent: 'Syne', sans-serif;
+        }
+
+        * { cursor: none; box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: var(--bg-deep); 
+            font-family: var(--font-main);
+            color: white;
+        }
+
+        /* --- Background Gradient --- */
+        #bg-gradient {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, var(--bg-navy) 0%, var(--bg-deep) 100%);
+            z-index: -1;
+        }
+
+        canvas { display: block; }
+
+        /* --- Navigation Pill (ตามที่คุณต้องการ) --- */
+        .nav-container {
+            position: fixed;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        .nav-pill {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 45px;
+            border-radius: 100px;
+            display: flex;
+            gap: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: 0.4s;
+            opacity: 0.5;
+            padding: 8px 0;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            opacity: 1;
+            color: var(--accent);
+        }
+
+        /* เส้นใต้ปุ่มที่ Active แบบในรูป */
+        .nav-link.active {
+            opacity: 1;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .logo-top {
+            position: fixed;
+            top: 45px;
+            left: 6%;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            z-index: 100;
+        }
+
+        /* --- Content Layout --- */
+        .content {
+            position: absolute;
+            top: 55%;
+            left: 8%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+
+        .selected-work {
+            font-size: 0.8rem;
+            letter-spacing: 8px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-weight: 500;
+            display: block;
+        }
+
+        h1 {
+            font-family: var(--font-accent);
+            font-size: clamp(3.5rem, 12vw, 9rem);
+            font-weight: 800;
+            margin: 0;
+            line-height: 0.85;
+            text-transform: uppercase;
+            letter-spacing: -4px;
+            background: linear-gradient(to bottom, #fff 40%, rgba(255,255,255,0.2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- Custom Cursor --- */
+        .cursor-dot {
+            width: 6px; height: 6px; background-color: var(--accent);
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%); box-shadow: 0 0 15px var(--accent);
+        }
+
+        .cursor-outline {
+            width: 40px; height: 40px; border: 1px solid rgba(76, 201, 240, 0.3);
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%); transition: transform 0.15s ease-out;
+        }
+
+        /* --- Socials --- */
+        .social-sidebar {
+            position: fixed; bottom: 40px; left: 6%;
+            display: flex; flex-direction: column; align-items: center; gap: 20px; z-index: 100;
+        }
+        .social-sidebar a {
+            color: rgba(255,255,255,0.3); writing-mode: vertical-rl;
+            text-decoration: none; font-size: 0.65rem; letter-spacing: 3px; transition: 0.3s;
+        }
+        .social-sidebar a:hover { color: var(--accent); }
+        .line { width: 1px; height: 50px; background: rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+
+    <div id="bg-gradient"></div>
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <div class="logo-top">Resume</div>
+
+    <!-- Nav Pill ตามรูปภาพที่ต้องการ -->
+    <nav class="nav-container">
+        <div class="nav-pill">
+            <a href="index.html" class="nav-link active">Home</a>
+            <a href="project.html" class="nav-link">Projects</a>
+            <a href="about.html" class="nav-link">About</a>
+            <a href="contact.html" class="nav-link">Contact</a>
+        </div>
+    </nav>
+
+    <div class="social-sidebar">
+        <a href="#">INSTAGRAM</a>
+        <a href="#">BEHANCE</a>
+        <div class="line"></div>
+    </div>
+
+    <div class="content">
+        <span class="selected-work">resume v.01</span>
+        <h1>Qzerl</h1>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // --- Three.js Setup ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // --- Star Particles ---
+        const pGeo = new THREE.BufferGeometry();
+        const pCount = 3000;
+        const pos = new Float32Array(pCount * 3);
+        for(let i=0; i<pCount*3; i++) pos[i] = (Math.random() - 0.5) * 20;
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const pMat = new THREE.PointsMaterial({ size: 0.015, color: 0x4cc9f0, transparent: true, opacity: 0.4 });
+        const stars = new THREE.Points(pGeo, pMat);
+        scene.add(stars);
+
+        // --- Wireframe Icosahedron ---
+        const geometry = new THREE.IcosahedronGeometry(2.5, 3);
+        const material = new THREE.MeshBasicMaterial({ 
+            color: 0x4cc9f0, 
+            wireframe: true, 
+            transparent: true, 
+            opacity: 0.08 
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+
+        camera.position.z = 6;
+
+        let mouseX = 0, mouseY = 0;
+        let tgX = 0, tgY = 0;
+        let curX = 0, curY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5);
+            mouseY = (e.clientY / window.innerHeight - 0.5);
+            tgX = e.clientX; tgY = e.clientY;
+
+            // Update dot cursor immediately
+            document.querySelector('.cursor-dot').style.left = tgX + 'px';
+            document.querySelector('.cursor-dot').style.top = tgY + 'px';
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Particles rotation
+            stars.rotation.y += 0.0005;
+            
+            // Mesh animation
+            mesh.rotation.y += 0.001;
+            mesh.rotation.x += 0.001;
+            mesh.position.x += (mouseX * 2 - mesh.position.x) * 0.05;
+            mesh.position.y += (-mouseY * 2 - mesh.position.y) * 0.05;
+
+            // Camera subtle movement
+            camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.5 - camera.position.y) * 0.05;
+            camera.lookAt(0, 0, 0);
+
+            // Smooth Outline Cursor
+            curX += (tgX - curX) * 0.15;
+            curY += (tgY - curY) * 0.15;
+            const outline = document.querySelector('.cursor-outline');
+            outline.style.left = curX + 'px';
+            outline.style.top = curY + 'px';
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>

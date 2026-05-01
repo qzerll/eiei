@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | Professional Identity</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #02040a;
+            --accent: #4cc9f0; /* สี Cyan ตามรูป */
+            --glass: rgba(10, 15, 25, 0.8);
+            --font-main: 'Space Grotesk', sans-serif;
+            --font-accent: 'Syne', sans-serif;
+        }
+
+        * { cursor: none; box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0; background-color: var(--bg-deep); 
+            font-family: var(--font-main); color: white; overflow-x: hidden;
+        }
+
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        /* --- Navigation Pill (ตามรูปภาพที่คุณส่งมา) --- */
+        .nav-container {
+            position: fixed;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        .nav-pill {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 45px;
+            border-radius: 100px;
+            display: flex;
+            gap: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: 0.4s;
+            opacity: 0.4;
+            padding: 8px 0;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            opacity: 1;
+            color: var(--accent);
+        }
+
+        /* เส้นใต้ปุ่มที่ Active แบบในรูป */
+        .nav-link.active {
+            opacity: 1;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent), 0 0 4px var(--accent);
+            border-radius: 10px;
+        }
+
+        /* --- Custom Cursor --- */
+        .cursor-dot {
+            width: 6px; height: 6px; background-color: var(--accent);
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%); box-shadow: 0 0 15px var(--accent);
+        }
+        .cursor-outline {
+            width: 40px; height: 40px; border: 1px solid rgba(76, 201, 240, 0.3);
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%); transition: transform 0.15s ease-out;
+        }
+
+        /* --- Content Layout (ความอลังการ) --- */
+        .wrapper { max-width: 1300px; margin: 0 auto; padding: 180px 25px 100px; }
+
+        .hero-title {
+            font-family: var(--font-accent);
+            font-size: clamp(3rem, 12vw, 8rem);
+            line-height: 0.85; margin: 0;
+            background: linear-gradient(to bottom, #fff 40%, rgba(255,255,255,0.1));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase; letter-spacing: -4px;
+        }
+
+        /* Bento Grid Style สำหรับประวัติ */
+        .bento-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 60px;
+        }
+
+        .bento-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 30px; padding: 40px;
+            transition: 0.5s;
+        }
+        .bento-card:hover { border-color: var(--accent); transform: translateY(-5px); }
+
+        .span-2 { grid-column: span 2; }
+        .span-3 { grid-column: span 3; }
+        .span-4 { grid-column: span 4; }
+
+        .label { font-size: 0.7rem; color: var(--accent); letter-spacing: 4px; text-transform: uppercase; display: block; margin-bottom: 15px; }
+        h3 { font-size: 2rem; margin: 0 0 15px 0; font-family: var(--font-accent); }
+        p { color: #8a99af; line-height: 1.7; font-size: 1.1rem; }
+
+        /* Timeline */
+        .timeline-item { border-left: 1px solid var(--accent); padding-left: 25px; margin-bottom: 30px; position: relative; }
+        .timeline-item::before { content: ''; position: absolute; left: -5px; top: 0; width: 9px; height: 9px; background: var(--accent); border-radius: 50%; }
+        .year { font-weight: 700; color: var(--accent); font-size: 0.9rem; }
+
+        @media (max-width: 900px) {
+            .bento-grid { grid-template-columns: 1fr; }
+            .span-2, .span-3, .span-4 { grid-column: span 1; }
+            .nav-pill { gap: 15px; padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Nav Pill ตามรูปภาพที่คุณต้องการ -->
+    <nav class="nav-container">
+        <div class="nav-pill">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="project.html" class="nav-link">Projects</a>
+            <a href="about.html" class="nav-link active">About</a>
+            <a href="contact.html" class="nav-link">Contact</a>
+        </div>
+    </nav>
+
+    <main class="wrapper">
+        <header>
+            <span class="label">Identity // Synopsis</span>
+            <h1 class="hero-title">Qzerl</h1>
+        </header>
+
+        <div class="bento-grid">
+            <!-- ประวัติส่วนตัว -->
+            <div class="bento-card span-3">
+                <span class="label">About me</span>
+                <h3>Onwara Domhorm</h3>
+                <p>
+                    ในฐานะผู้พัฒนา <b>Discord Bot</b> และผู้จัดการระบบ <b>Discord</b>
+                    พร้อมทักษะด้านการตัดต่อวิดีโอและการพัฒนาเว็บไซต์เบื้องต้น 
+                    มีประสบการณ์ในการวางระบบป้องกันความปลอดภัยในชุมชนออนไลน์และมีความคิดสร้างสรรค์ในการผลิตสื่อดิจิทัลที่น่าสนใจและมีประสิทธิภาพ
+                </p>
+            </div>
+
+            <!-- ค่าพลัง / Stats -->
+            <div class="bento-card" style="text-align: center;">
+                <div style="font-size: 4rem; font-family: var(--font-accent); color: var(--accent);">05+</div>
+                <div style="font-size: 0.7rem; letter-spacing: 2px; opacity: 0.5;">YEARS EXP.</div>
+            </div>
+
+            <!-- ประสบการณ์ทำงาน -->
+            <div class="bento-card span-4">
+                <span class="label">Experience Timeline</span>
+                <div class="timeline-item">
+                    <span class="year">2024 — 2026</span>
+                    <div style="font-weight: 700; font-size: 1.2rem;">Editor </div>
+                    <div style="opacity: 0.5; margin-bottom: 10px;">freelance</div>
+                    <p></p>
+                </div>
+                <div class="timeline-item">
+                    <span class="year">2021 — 2025</span>
+                    <div style="font-weight: 700; font-size: 1.2rem;">Editor</div>
+                    <div style="opacity: 0.5; margin-bottom: 10px;">freelance</div>
+                    <p>Video Editing // premiere pro , after effects , capcut , video star , alight motion </p>
+                </div>
+                <div class="timeline-item">
+                    <span class="year">2021 — 2023</span>
+                    <div style="font-weight: 700; font-size: 1.2rem;">Administrator</div>
+                    <div style="opacity: 0.5; margin-bottom: 10px;">Discord servers community</div>
+                    <p>Server Management // 5+ servers</p>
+                </div>
+            </div>
+
+            <!-- ความสามารถ -->
+            <div class="bento-card span-2">
+                <span class="label">Skills</span>
+                <p>
+                    • Video Editing; premiere pro / after effects / capcut / video star / alight motion<br>
+                    • Discord Bot Development (Python) / Server Management<br>
+                    • Problem Solving / Creative Content Creation<br>
+                    • Strong Communication / Team Collaboration<br>
+                    • Basic Web Development (HTML, CSS) <br>
+                </p>
+            </div>
+
+            <!-- การศึกษา -->
+            <div class="bento-card span-2">
+                <span class="label">Education</span>
+                <div style="font-weight: 700;">General Educational Development</div>
+                <div style="opacity: 0.5;">Total 590 score // October 2025</div>
+            </div>
+        </div>
+    </main>
+
+    <script type="importmap">
+        { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+
+        // --- Three.js Background (อลังการ) ---
+        const canvas = document.querySelector('#bg-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: true});
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        // Infinite Grid
+        const grid = new THREE.GridHelper(100, 50, 0x1a3a5a, 0x050a15);
+        grid.position.y = -5;
+        scene.add(grid);
+
+        // Moving Particles
+        const pCount = 2000;
+        const pGeo = new THREE.BufferGeometry();
+        const pPos = new Float32Array(pCount * 3);
+        for(let i=0; i<pCount*3; i++) pPos[i] = (Math.random() - 0.5) * 40;
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ size: 0.015, color: 0x4cc9f0, transparent: true, opacity: 0.4 });
+        const particles = new THREE.Points(pGeo, pMat);
+        scene.add(particles);
+
+        camera.position.z = 10;
+        camera.position.y = 2;
+
+        let mouseX = 0, mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5);
+            mouseY = (e.clientY / window.innerHeight - 0.5);
+            document.querySelector('.cursor-dot').style.left = e.clientX + 'px';
+            document.querySelector('.cursor-dot').style.top = e.clientY + 'px';
+            document.querySelector('.cursor-outline').animate({
+                left: e.clientX + 'px', top: e.clientY + 'px'
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            grid.position.z += 0.05;
+            if(grid.position.z > 2) grid.position.z = 0;
+            particles.rotation.y += 0.0005;
+            camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 2 + 2 - camera.position.y) * 0.05;
+            camera.lookAt(0, 0, 0);
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
